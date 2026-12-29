@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskCampus — Manajemen Tugas Mahasiswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar Kiri -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2>TaskCampus</h2>
+                    <span id="sidebarSubtitle">Mahasiswa Teknik Informatika</span>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <p class="menu-label">MENU UTAMA</p>
+                <button class="menu-item active" data-page="dashboard" onclick="bukaHalaman('dashboard')">
+                    <span>📊</span> Dashboard
+                </button>
+                <button class="menu-item" data-page="tugas" onclick="bukaHalaman('tugas')">
+                    <span>📝</span> Daftar Tugas
+                </button>
+                <button class="menu-item" data-page="matkul" onclick="bukaHalaman('matkul')">
+                    <span>📚</span> Mata Kuliah
+                </button>
+                <button class="menu-item" data-page="laporan" onclick="bukaHalaman('laporan')">
+                    <span>⚡</span> Laporan Tugas
+                </button>
+
+                <p class="menu-label" style="margin-top: 14px;">LAINNYA</p>
+                <button class="menu-item" data-page="pengaturan" onclick="bukaHalaman('pengaturan')">
+                    <span>ℹ️</span> Tentang Kami
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar" id="userAvatar">B</div>
+                    <div>
+                        <strong id="sidebarUserName">Bintang</strong>
+                        <small id="sidebarUserRole">Mahasiswa Teknik Informatika</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p class="subtitle" id="pageSubtitle">Ringkasan tugas & performa algoritma</p>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-primary" onclick="ujiCepat5000()">
+                        ⚡ Uji 5.000 Data
+                    </button>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD -->
+            <section id="view-dashboard" class="page-view active">
+                <div class="welcome-banner">
+                    <div>
+                        <h2>Halo, <span id="bannerUserName">Bintang</span>! 👋</h2>
+                        <p>Terdapat <strong id="bannerTotalTugas">0</strong> tugas yang masih dalam proses dari 7 mata kuliah. Buka menu <strong>Laporan Tugas</strong> untuk pengujian Bubble Sort & Binary Search hingga 5.000 data.</p>
+                    </div>
+                    <button type="button" class="btn btn-light" onclick="bukaHalaman('tugas')">Kelola Tugas →</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Tugas</span>
+                        <strong class="stat-value" id="statTotal">0</strong>
+                        <small class="stat-hint">Seluruh pertemuan tercatat</small>
+                    </div>
+                    <div class="stat-card accent-red">
+                        <span class="stat-label">Prioritas Tinggi</span>
+                        <strong class="stat-value" id="statTinggi">0</strong>
+                        <small class="stat-hint">Perlu segera dikerjakan</small>
+                    </div>
+                    <div class="stat-card accent-amber">
+                        <span class="stat-label">Prioritas Sedang</span>
+                        <strong class="stat-value" id="statSedang">0</strong>
+                        <small class="stat-hint">Terjadwal minggu ini</small>
+                    </div>
+                    <div class="stat-card accent-green">
+                        <span class="stat-label">Prioritas Rendah</span>
+                        <strong class="stat-value" id="statRendah">0</strong>
+                        <small class="stat-hint">Bisa dicicil santai</small>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Distribusi Tugas per Prioritas</h3>
+                            <span class="badge-soft">Overview</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="barChartDashboard"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Status Progres</h3>
+                            <span class="badge-soft">Selesai</span>
+                        </div>
+                        <div class="chart-box donut-box">
+                            <canvas id="donutChartDashboard"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tugas Mendekati Deadline</h3>
+                        <button type="button" class="btn btn-ghost" onclick="bukaHalaman('tugas')">Lihat Semua →</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Tugas</th>
+                                    <th>Mata Kuliah</th>
+                                    <th>Batas Waktu</th>
+                                    <th>Prioritas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelPreview"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. DAFTAR TUGAS -->
+            <section id="view-tugas" class="page-view">
+                <div class="card">
+                    <h3 class="card-title">Tambah Tugas Baru</h3>
+                    <form id="formTugas" class="form-grid" onsubmit="tambahTugas(event)">
+                        <div class="input-group">
+                            <label for="namaTugas">Nama Tugas / Materi</label>
+                            <input type="text" id="namaTugas" placeholder="Contoh: Pertemuan 14 - Review Materi" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="mataKuliah">Mata Kuliah</label>
+                            <select id="mataKuliah" required>
+                                <option value="Kewirausahaan I">Kewirausahaan I</option>
+                                <option value="Pengantar Organisasi Komputer">Pengantar Organisasi Komputer</option>
+                                <option value="Pemrograman Basis Data">Pemrograman Basis Data</option>
+                                <option value="Kompleksitas Algoritma">Kompleksitas Algoritma</option>
+                                <option value="Pemrograman Berorientasi Objek">Pemrograman Berorientasi Objek</option>
+                                <option value="Matematika Diskrit">Matematika Diskrit</option>
+                                <option value="Bahasa Inggris I">Bahasa Inggris I</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="deadline">Batas Waktu</label>
+                            <input type="date" id="deadline" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="prioritas">Prioritas</label>
+                            <select id="prioritas">
+                                <option value="1">Tinggi</option>
+                                <option value="2" selected>Sedang</option>
+                                <option value="3">Rendah</option>
+                            </select>
+                        </div>
+                        <div class="form-action">
+                            <button type="submit" class="btn btn-primary">+ Tambah</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Kontrol Binary Search & Bubble Sort -->
+                <div class="card controls-grid">
+                    <div class="control-group">
+                        <label class="control-label" for="inputCari">Binary Search (Cari ID atau Mata Kuliah)</label>
+                        <div class="search-bar">
+                            <select id="modeCari" onchange="ubahModeCari()" style="max-width: 145px;">
+                                <option value="matkul">Mata Kuliah</option>
+                                <option value="id">ID Tugas</option>
+                            </select>
+                            <input type="text" id="inputCari" list="listMatkulSearch" placeholder="Pilih atau ketik mata kuliah...">
+                            <datalist id="listMatkulSearch">
+                                <option value="Kewirausahaan I">
+                                <option value="Pengantar Organisasi Komputer">
+                                <option value="Pemrograman Basis Data">
+                                <option value="Kompleksitas Algoritma">
+                                <option value="Pemrograman Berorientasi Objek">
+                                <option value="Matematika Diskrit">
+                                <option value="Bahasa Inggris I">
+                            </datalist>
+                            <button type="button" onclick="cariBinary()" class="btn btn-dark">Binary Search</button>
+                            <button type="button" onclick="resetData()" class="btn btn-ghost">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="pilihSort">Urutkan Daftar (Bubble Sort)</label>
+                        <div class="search-bar">
+                            <select id="pilihSort" style="flex:1;">
+                                <option value="id-asc">ID Tugas (Terkecil - Terbesar)</option>
+                                <option value="id-desc">ID Tugas (Terbesar - Terkecil)</option>
+                                <option value="deadline-asc">Batas Waktu (Terdekat)</option>
+                                <option value="prioritas-asc">Prioritas (Tinggi - Rendah)</option>
+                            </select>
+                            <button type="button" onclick="urutkanBubbleSort()" class="btn btn-primary">Urutkan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="infoAlgoritma" class="status-banner">
+                    Siap digunakan. Gunakan <strong>Binary Search</strong> untuk mencari Mata Kuliah/ID tugas atau <strong>Bubble Sort</strong> untuk mengurutkan data.
+                </div>
+
+                <div class="card table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Tugas / Materi</th>
+                                    <th>Mata Kuliah</th>
+                                    <th>Batas Waktu</th>
+                                    <th>Prioritas</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelTugas"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-bar" id="paginationBar"></div>
+                </div>
+            </section>
+
+            <!-- 3. MATA KULIAH -->
+            <section id="view-matkul" class="page-view">
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Proporsi Tugas per Mata Kuliah</h3>
+                            <span class="badge-soft">7 Mata Kuliah</span>
+                        </div>
+                        <div class="chart-box donut-box">
+                            <canvas id="donutChartMatkul"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Progres per Mata Kuliah</h3>
+                            <span class="badge-soft">Selesai vs Total</span>
+                        </div>
+                        <div id="listProgresMatkul" class="progress-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. LAPORAN TUGAS (PENGUJIAN ALGORITMA) -->
+            <section id="view-laporan" class="page-view">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Pengujian Bubble Sort & Binary Search (50 – 5.000 Data)</h3>
+                            <p class="subtitle">Pilih jumlah data tugas, kondisi awal Sorting, dan posisi target Searching untuk laporan.</p>
+                        </div>
+                        <button type="button" class="btn btn-outline" onclick="unduhCSV()">⬇ Unduh Laporan (CSV)</button>
+                    </div>
+
+                    <div class="bench-controls-grid">
+                        <div class="input-group">
+                            <label for="jumlahDataUji">Jumlah Data (Maks. 5.000)</label>
+                            <input type="number" id="jumlahDataUji" min="10" max="5000" value="1000" step="50">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="skenarioSort">Kondisi Data Sorting</label>
+                            <select id="skenarioSort">
+                                <option value="random">Acak (Random)</option>
+                                <option value="ascending">Terurut Menaik (Ascending)</option>
+                                <option value="descending">Terurut Menurun (Descending)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="skenarioSearch">Posisi Target Searching</label>
+                            <select id="skenarioSearch">
+                                <option value="awal">Posisi Awal</option>
+                                <option value="tengah" selected>Posisi Tengah</option>
+                                <option value="akhir">Posisi Akhir</option>
+                                <option value="tidak-ada">Tidak Ditemukan</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Preset Jumlah Data</label>
+                            <div class="preset-btns">
+                                <button type="button" class="btn btn-outline" onclick="setJumlahUji(50)">50</button>
+                                <button type="button" class="btn btn-outline" onclick="setJumlahUji(100)">100</button>
+                                <button type="button" class="btn btn-outline" onclick="setJumlahUji(500)">500</button>
+                                <button type="button" class="btn btn-outline" onclick="setJumlahUji(1000)">1.000</button>
+                                <button type="button" class="btn btn-outline" onclick="setJumlahUji(5000)">5.000</button>
+                            </div>
+                        </div>
+
+                        <div class="form-action">
+                            <button type="button" class="btn btn-primary" onclick="jalankanPengujian()">▶ Jalankan Pengujian</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Bubble Sort (Waktu)</span>
+                        <strong class="stat-value" id="resBubbleTime">- ms</strong>
+                        <small class="stat-hint" id="resBubbleDetail">Menunggu pengujian</small>
+                    </div>
+                    <div class="stat-card accent-amber">
+                        <span class="stat-label">Bubble Sort (Operasi)</span>
+                        <strong class="stat-value" id="resBubbleSwap">- tukar</strong>
+                        <small class="stat-hint" id="resBubbleComp">Menunggu pengujian</small>
+                    </div>
+                    <div class="stat-card accent-green">
+                        <span class="stat-label">Binary Search (Waktu)</span>
+                        <strong class="stat-value" id="resBinaryTime">- ms</strong>
+                        <small class="stat-hint" id="resBinaryDetail">Menunggu pengujian</small>
+                    </div>
+                    <div class="stat-card accent-red">
+                        <span class="stat-label">Binary Search (Langkah)</span>
+                        <strong class="stat-value" id="resBinaryStep">- lhk</strong>
+                        <small class="stat-hint" id="resBinaryStatus">Menunggu pengujian</small>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Grafik Waktu Eksekusi Bubble Sort (ms)</h3>
+                            <span class="badge-soft">Riwayat Pengujian</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="chartSortBench"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Grafik Langkah Binary Search</h3>
+                            <span class="badge-soft">Riwayat Pengujian</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="chartSearchBench"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Riwayat Pengujian Laporan Tugas</h3>
+                        <button type="button" class="btn btn-ghost" onclick="hapusRiwayatUji()">Bersihkan Riwayat</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sumber & Algoritma</th>
+                                    <th>Bubble Sort (Waktu)</th>
+                                    <th>Perbandingan / Pertukaran</th>
+                                    <th>Binary Search (Waktu)</th>
+                                    <th>Hasil Tugas & Mata Kuliah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelRiwayatUji">
+                                <tr><td colspan="5" class="empty-state">Belum ada riwayat. Lakukan pencarian/pengurutan di Daftar Tugas atau jalankan pengujian.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. TENTANG KAMI -->
+            <section id="view-pengaturan" class="page-view">
+                <div class="card">
+                    <h3 class="card-title">Tentang TaskCampus</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.7;">
+                        <strong>TaskCampus</strong> adalah sistem manajemen tugas mahasiswa berbasis web yang dirancang untuk mencatat materi dan laporan tugas dari 7 mata kuliah Semester 3. Aplikasi ini menerapkan algoritma <strong>Bubble Sort</strong> untuk pengurutan data dan <strong>Binary Search</strong> untuk pencarian cepat berbasis ID numerik maupun nama mata kuliah, dilengkapi fitur simulasi pengujian 50 hingga 5.000 data serta ekspor CSV untuk keperluan laporan proyek.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Daftar Nama Kelompok 3</h3>
+                            <p class="subtitle">Kamu bisa menambah, mengubah, atau menghapus anggota kelompok langsung di bawah ini.</p>
+                        </div>
+                    </div>
+
+                    <form class="settings-grid" onsubmit="tambahAnggota(event)" style="margin-bottom: 16px;">
+                        <div class="input-group">
+                            <label for="inputNamaAnggota">Nama Anggota</label>
+                            <input type="text" id="inputNamaAnggota" placeholder="Masukkan nama lengkap..." required>
+                        </div>
+                        <div class="input-group">
+                            <label for="inputNimAnggota">NIM</label>
+                            <input type="text" id="inputNimAnggota" placeholder="Contoh: 251051" required>
+                        </div>
+                        <div class="form-action">
+                            <button type="submit" class="btn btn-primary">+ Tambah Anggota</button>
+                        </div>
+                    </form>
+
+                    <div id="listKelompok" class="dev-grid"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Profil Pengguna</h3>
+                    <form class="settings-grid" onsubmit="simpanProfil(event)">
+                        <div class="input-group">
+                            <label for="inputNamaProfil">Nama Pengguna</label>
+                            <input type="text" id="inputNamaProfil" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="inputRoleProfil">Keterangan / Program Studi</label>
+                            <input type="text" id="inputRoleProfil" required>
+                        </div>
+                        <div class="form-action">
+                            <button type="submit" class="btn btn-primary">Simpan Profil</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Manajemen Data</h3>
+                    <div class="danger-zone">
+                        <div>
+                            <strong>Reset Total Data</strong>
+                            <p class="subtitle">Mengembalikan seluruh daftar tugas ke data default 7 mata kuliah (91 data) dan menghapus riwayat pengujian.</p>
+                        </div>
+                        <button type="button" class="btn btn-delete-lg" onclick="resetTotalAplikasi()">Reset Total</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
